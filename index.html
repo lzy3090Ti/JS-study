@@ -3,10 +3,375 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>JavaScript Study Dashboard</title>
+    <link rel="icon" href="data:,">
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #172026;
+            --muted: #5e6c73;
+            --paper: #f5f3ed;
+            --surface: #ffffff;
+            --line: #d8d5cc;
+            --accent: #126e67;
+            --accent-strong: #0b4f4a;
+            --danger: #a33b2b;
+            --warning: #9b6513;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.55;
+        }
+
+        header {
+            border-bottom: 1px solid var(--line);
+            background: var(--surface);
+        }
+
+        .shell {
+            width: min(1080px, calc(100% - 32px));
+            margin: 0 auto;
+        }
+
+        header .shell {
+            padding: 34px 0 28px;
+        }
+
+        .eyebrow {
+            margin: 0 0 8px;
+            color: var(--accent);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            max-width: 760px;
+            margin: 0;
+            font-family: Georgia, "Songti SC", serif;
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 500;
+            line-height: 1.05;
+        }
+
+        .intro {
+            max-width: 680px;
+            margin: 18px 0 0;
+            color: var(--muted);
+            font-size: 1.02rem;
+        }
+
+        main {
+            padding: 32px 0 64px;
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1.65fr) minmax(260px, 0.85fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .panel {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--surface);
+        }
+
+        .panel-main {
+            padding: 24px;
+        }
+
+        .panel-side {
+            padding: 20px;
+        }
+
+        .panel h2 {
+            margin: 0;
+            font-size: 1.08rem;
+        }
+
+        .panel-heading {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .panel-heading p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.86rem;
+        }
+
+        .todo-form {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 8px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 0.84rem;
+            font-weight: 700;
+        }
+
+        input[type="text"] {
+            min-width: 0;
+            border: 1px solid #b8bebc;
+            border-radius: 6px;
+            background: #fff;
+            padding: 11px 12px;
+            color: var(--ink);
+            font: inherit;
+        }
+
+        input[type="text"]:focus-visible,
+        button:focus-visible {
+            outline: 3px solid rgba(18, 110, 103, 0.25);
+            outline-offset: 2px;
+        }
+
+        button {
+            border: 0;
+            border-radius: 6px;
+            background: var(--accent);
+            padding: 10px 16px;
+            color: #fff;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: var(--accent-strong);
+        }
+
+        button:disabled {
+            cursor: wait;
+            opacity: 0.62;
+        }
+
+        .text-button {
+            background: transparent;
+            padding: 5px 7px;
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+
+        .text-button:hover {
+            background: #f0efea;
+            color: var(--danger);
+        }
+
+        .status {
+            min-height: 24px;
+            margin: 12px 0 0;
+            color: var(--muted);
+            font-size: 0.86rem;
+        }
+
+        .todo-list {
+            display: grid;
+            gap: 8px;
+            margin: 16px 0 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .todo-item {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            gap: 10px;
+            align-items: center;
+            border-top: 1px solid #ebe9e3;
+            padding: 12px 4px;
+        }
+
+        .todo-item input {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--accent);
+        }
+
+        .todo-text {
+            overflow-wrap: anywhere;
+        }
+
+        .todo-item input:checked + .todo-text {
+            color: var(--muted);
+            text-decoration: line-through;
+        }
+
+        .empty {
+            margin: 20px 0 0;
+            border-top: 1px solid #ebe9e3;
+            padding: 18px 4px;
+            color: var(--muted);
+        }
+
+        .empty[hidden] {
+            display: none;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            background: var(--line);
+        }
+
+        .stat {
+            background: #fbfaf7;
+            padding: 14px 10px;
+            text-align: center;
+        }
+
+        .stat strong {
+            display: block;
+            font-family: Georgia, serif;
+            font-size: 1.65rem;
+            font-weight: 500;
+        }
+
+        .stat span {
+            color: var(--muted);
+            font-size: 0.76rem;
+        }
+
+        .tip-box {
+            margin-top: 24px;
+            border-top: 1px solid var(--line);
+            padding-top: 20px;
+        }
+
+        .tip-box p {
+            min-height: 48px;
+            margin: 12px 0 0;
+            color: var(--muted);
+        }
+
+        .console-note {
+            margin-top: 20px;
+            border-left: 3px solid var(--warning);
+            background: #fbf6e9;
+            padding: 13px 16px;
+            color: #624d26;
+            font-size: 0.88rem;
+        }
+
+        code {
+            font-family: "SFMono-Regular", Consolas, monospace;
+            font-size: 0.92em;
+        }
+
+        @media (max-width: 760px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+
+            .panel-main {
+                padding: 18px;
+            }
+
+            .todo-form {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
-    <h1>good good study day day up</h1>
-    <script src="index.js"></script>
+    <header>
+        <div class="shell">
+            <p class="eyebrow">JavaScript Study</p>
+            <h1>good good study day day up</h1>
+            <p class="intro">
+                从语法入门继续走到函数、对象、异步和浏览器工程。页面里的任务会保存在本地，
+                控制台里则保留完整示例，方便逐段修改和观察结果。
+            </p>
+        </div>
+    </header>
+
+    <main class="shell">
+        <div class="workspace">
+            <section class="panel panel-main" aria-labelledby="todo-title">
+                <div class="panel-heading">
+                    <h2 id="todo-title">今日学习任务</h2>
+                    <p>本地保存 / DOM 事件</p>
+                </div>
+
+                <form id="todo-form" class="todo-form">
+                    <div>
+                        <label for="todo-input">任务内容</label>
+                        <input
+                            id="todo-input"
+                            name="todo"
+                            type="text"
+                            maxlength="60"
+                            autocomplete="off"
+                            placeholder="例如：复习Promise和async/await"
+                            required
+                        >
+                    </div>
+                    <div>
+                        <label aria-hidden="true">&nbsp;</label>
+                        <button type="submit">添加任务</button>
+                    </div>
+                </form>
+
+                <p id="todo-status" class="status" role="status" aria-live="polite"></p>
+                <ul id="todo-list" class="todo-list"></ul>
+                <p id="todo-empty" class="empty" hidden>暂时没有任务，从今天的第一个知识点开始。</p>
+            </section>
+
+            <aside class="panel panel-side" aria-label="学习概览">
+                <div class="panel-heading">
+                    <h2>学习概览</h2>
+                </div>
+
+                <div class="stats">
+                    <div class="stat">
+                        <strong id="stat-total">0</strong>
+                        <span>全部</span>
+                    </div>
+                    <div class="stat">
+                        <strong id="stat-active">0</strong>
+                        <span>待完成</span>
+                    </div>
+                    <div class="stat">
+                        <strong id="stat-completed">0</strong>
+                        <span>已完成</span>
+                    </div>
+                </div>
+
+                <div class="tip-box">
+                    <h2>异步请求示例</h2>
+                    <p id="tip-text">点击按钮，从 GitHub API 读取一条短句，观察await、错误处理和超时控制。</p>
+                    <button id="load-tip" type="button">加载短句</button>
+                </div>
+
+                <p class="console-note">
+                    打开开发者工具的 Console，可以看到 <code>index.js</code> 中每一组知识点的运行结果。
+                </p>
+            </aside>
+        </div>
+    </main>
+
+    <script type="module" src="index.js"></script>
+    <script type="module" src="browser.js"></script>
 </body>
 </html>

@@ -1,0 +1,11 @@
+{
+  "name": "js-study",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check index.js && node --check core.js && node --check browser.js",
+    "test": "node --test"
+  }
+}
+
